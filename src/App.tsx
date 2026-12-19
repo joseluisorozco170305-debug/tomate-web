@@ -10,6 +10,7 @@ import { Contacto } from "./sections/Contacto";
 import { Flotantes, Pie } from "./sections/Pie";
 import { irA } from "./lib/scroll";
 import { FondoNicho } from "./components/FondoNicho";
+import { iniciarParticulas } from "./lib/particulas";
 
 function Fondo() {
   return (
@@ -37,21 +38,29 @@ export default function App() {
     else setTimeout(() => setFondoListo(true), 600);
   }, [listo]);
 
-  // Quita la pantalla de carga cuando las fuentes estén listas (máximo 1.6 s).
+  // Pantalla de carga: las partículas arman el logo, el título y el eslogan (≈2.2 s). Sin WebGL o con "reducir movimiento"
+  // queda el logo y el texto estáticos y se quita como antes. Se quita cuando las fuentes estén listas (máximo 4.2 s).
   useEffect(() => {
     const splash = document.getElementById("splash");
+    const part = splash ? iniciarParticulas(splash) : null;
     let hecho = false;
     const quitar = () => {
       if (hecho) return;
       hecho = true;
       splash?.classList.add("fuera");
-      setTimeout(() => splash?.remove(), 700);
+      setTimeout(() => {
+        part?.destruir();
+        splash?.remove();
+      }, 700);
       setListo(true);
     };
-    const minimo = new Promise((r) => setTimeout(r, 700));
+    const minimo = part ? part.terminado : new Promise((r) => setTimeout(r, 700));
     Promise.all([document.fonts?.ready ?? Promise.resolve(), minimo]).then(quitar);
-    const t = setTimeout(quitar, 1600);
-    return () => clearTimeout(t);
+    const t = setTimeout(quitar, part?.activo ? 4200 : 1600);
+    return () => {
+      clearTimeout(t);
+      if (!hecho) part?.destruir();
+    };
   }, []);
 
   const elegirPaquete = useCallback((id: string) => {

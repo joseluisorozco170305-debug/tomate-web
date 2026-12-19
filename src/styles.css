@@ -603,6 +603,81 @@ p { margin: 0; text-wrap: pretty; }
 .vacio h3 { font-size: var(--t-3); font-weight: 700; }
 .vacio p { color: var(--texto-2); margin-top: 4px; }
 
+/* ---------- Carrusel del portafolio ---------- */
+.carrusel { --wd: min(86vw, 980px); position: relative; }
+.carrusel-pista {
+  display: flex; gap: var(--e-4); overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  padding: var(--e-4) max(1rem, calc((100% - var(--wd)) / 2)) var(--e-5);
+  perspective: 1400px; cursor: grab;
+}
+.carrusel-pista::-webkit-scrollbar { display: none; }
+.carrusel-pista:focus-visible { outline: 2px solid var(--borde-luz); outline-offset: -6px; border-radius: var(--radio-l); }
+.carrusel-pista.arrastrando { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+.carrusel-pista.arrastrando a { pointer-events: none; }
+
+/* --d y --s los escribe Portafolio.tsx mientras haces scroll (distancia al centro y lado) */
+.diapo {
+  flex: 0 0 var(--wd); display: flex; scroll-snap-align: center; scroll-snap-stop: always;
+  transform: scale(calc(1 - var(--d, 0) * 0.12)) rotateY(calc(var(--s, 0) * -6deg));
+  opacity: calc(1 - var(--d, 0) * 0.6);
+  will-change: transform, opacity;
+}
+.diapo > .proyecto, .diapo > .vacio { flex: 1; min-width: 0; }
+.diapo .proyecto { display: grid; grid-template-columns: 1fr; align-content: start; }
+
+/* parallax: la captura se desliza un poquito al revés que la tarjeta */
+.ventana-par { position: absolute; inset: 0; transform: translateX(calc(var(--s, 0) * -5%)) scale(1.1); will-change: transform; }
+
+.proyecto-info { position: relative; }
+.proyecto-num {
+  position: absolute; top: var(--e-2); right: var(--e-3); pointer-events: none;
+  font-family: var(--fuente-titulo); font-weight: 800; font-size: var(--t-6); line-height: 1; letter-spacing: -0.05em;
+  color: transparent; -webkit-text-stroke: 1.5px rgba(225,212,194,0.22);
+  transform: translateX(calc(var(--s, 0) * 36px));
+}
+
+.diapo .vacio {
+  flex-direction: column; align-items: flex-start; justify-content: center; flex-wrap: nowrap;
+  gap: var(--e-4); padding: var(--e-5);
+}
+.diapo .vacio h3 { font-size: var(--t-4); line-height: 1.1; }
+
+.carrusel-ctrl { display: flex; align-items: center; gap: var(--e-4); }
+.carrusel-barra { flex: 1; height: 3px; border-radius: 99px; overflow: hidden; background: rgba(225,212,194,0.14); }
+.carrusel-barra i {
+  display: block; height: 100%; width: 100%; transform-origin: 0 50%;
+  transform: scaleX(calc(0.14 + var(--prog, 0) * 0.86));
+  background: linear-gradient(90deg, var(--cacao), var(--arena), var(--piedra));
+}
+.carrusel-cuenta { font-family: var(--fuente-mono); font-size: 0.82rem; color: var(--texto-3); letter-spacing: 0.06em; }
+.carrusel-cuenta b { color: var(--crema); font-weight: 600; }
+.carrusel-flechas { display: flex; gap: var(--e-2); }
+.flecha {
+  width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  color: var(--crema); background: rgba(225,212,194,0.06); border: 1px solid var(--borde);
+  transition: background 0.25s, transform 0.3s var(--ease), opacity 0.25s;
+}
+.flecha svg { width: 20px; height: 20px; }
+.flecha:hover:not(:disabled) { background: rgba(225,212,194,0.16); transform: translateY(-2px); }
+.flecha:disabled { opacity: 0.3; cursor: default; }
+
+@media (min-width: 900px) {
+  .carrusel { --wd: min(86vw, 1020px); }
+  .diapo .proyecto { grid-template-columns: 1.25fr 1fr; align-items: stretch; }
+  .diapo .ventana { aspect-ratio: auto; min-height: 380px; }
+  .diapo .proyecto-info { justify-content: center; padding: var(--e-5) var(--e-4) var(--e-4); }
+}
+@media (max-width: 560px) {
+  .proyecto-num { font-size: var(--t-5); }
+  .carrusel-cuenta { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .diapo { transform: none; opacity: 1; }
+  .ventana-par, .proyecto-num { transform: scale(1.02); }
+  .proyecto-num { transform: none; }
+}
+
 /* ---------- Proceso ---------- */
 .proceso { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--e-3); list-style: none; padding: 0; margin: 0; }
 .proceso-linea { position: absolute; top: 38px; left: 12%; right: 12%; height: 2px; background: rgba(225,212,194,0.12); border-radius: 9px; overflow: hidden; }
@@ -790,3 +865,55 @@ textarea.entrada { min-height: 120px; resize: vertical; }
   .hero-datos li { font-size: 0.64rem; padding: 6px 10px; }
   .hero-velo { background: radial-gradient(90% 55% at 10% 15%, rgba(41,28,14,0.6), transparent 75%), linear-gradient(0deg, rgba(41,28,14,0.75), transparent 50%); }
 }
+
+/* =====================================================================
+   Toques dorados (sutiles). Se cambia el tono aquí y se actualiza todo el sitio.
+   ===================================================================== */
+:root {
+  --oro: #c9a45c;
+  --oro-claro: #e3c98f;
+  --oro-linea: rgba(201, 164, 92, 0.34);
+  --oro-brillo: rgba(227, 201, 143, 0.5);
+}
+html { scrollbar-color: rgba(201, 164, 92, 0.5) var(--cafe); }
+::-webkit-scrollbar-thumb { background: rgba(201, 164, 92, 0.45); border-radius: 9px; }
+:focus-visible { outline-color: var(--oro); }
+
+/* Borde de vidrio: el reflejo de luz de arriba lleva un hilo dorado */
+.vidrio::before {
+  background: linear-gradient(160deg, var(--oro-brillo), transparent 35%, transparent 70%, rgba(201, 164, 92, 0.16));
+}
+.proyecto:hover { border-color: rgba(201, 164, 92, 0.4); }
+
+/* Detalles pequeños: puntos, etiquetas y iconos */
+.pastilla i { background: var(--oro); box-shadow: 0 0 0 4px rgba(201, 164, 92, 0.18); }
+.paq-pre { color: var(--oro); }
+.banda { border-block-color: rgba(201, 164, 92, 0.22); }
+.banda-item svg, .paq-hereda-t svg, .paq-suma svg, .hero-datos svg { color: var(--oro); }
+.bento-item .ico-grande { border-color: var(--oro-linea); }
+.bento-item .ico-grande svg { color: var(--oro-claro); }
+.etiqueta.caliente { box-shadow: 0 0 0 1px var(--oro-linea), 0 6px 18px -8px rgba(201, 164, 92, 0.55); }
+.paso-num { border-color: var(--oro-linea); }
+.proceso-linea i { background: linear-gradient(90deg, var(--cacao), var(--oro), var(--crema)); }
+.faq-q[aria-expanded="true"] .mas { box-shadow: 0 0 0 1px var(--oro-linea); }
+.pie-fila { border-top-color: rgba(201, 164, 92, 0.26); }
+.entrada:focus { border-color: var(--oro); box-shadow: 0 0 0 4px rgba(201, 164, 92, 0.16); }
+
+/* Texto con degradado: la crema termina en dorado */
+.degradado { background: linear-gradient(100deg, var(--crema), var(--oro-claro) 50%, var(--oro)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* Botón principal: aro dorado fino y barrido de brillo dorado al pasar el cursor */
+.btn-primario { box-shadow: 0 12px 34px -14px rgba(12, 7, 2, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 0 0 1px rgba(201, 164, 92, 0.45); }
+.btn-primario::after { background: linear-gradient(110deg, transparent 30%, rgba(227, 201, 143, 0.75) 50%, transparent 70%); }
+.btn-primario:hover { box-shadow: 0 18px 44px -14px rgba(12, 7, 2, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 0 0 1px rgba(201, 164, 92, 0.7), 0 0 26px -6px rgba(201, 164, 92, 0.5); }
+.btn-fantasma:hover { border-color: rgba(201, 164, 92, 0.6); }
+.flot-wa::after { border-color: var(--oro); }
+
+/* Carrusel del portafolio */
+.carrusel-barra i { background: linear-gradient(90deg, var(--cacao), var(--arena), var(--oro)); }
+.carrusel-cuenta b { color: var(--oro-claro); }
+.flecha:hover:not(:disabled) { border-color: rgba(201, 164, 92, 0.6); }
+.proyecto-num { -webkit-text-stroke-color: rgba(201, 164, 92, 0.3); }
+
+/* Un resplandor dorado muy tenue en el fondo */
+.fondo .o4 { background: radial-gradient(circle, rgba(201, 164, 92, 0.75), transparent 70%); opacity: 0.2; }
